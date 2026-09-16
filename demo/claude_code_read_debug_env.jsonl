@@ -1,0 +1,7 @@
+{"hook_event_name": "SessionStart", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:02.511Z", "cwd": "/home/dev/orders", "model": "claude-sonnet-4-5"}
+{"hook_event_name": "PermissionRequest", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:05.120Z", "tool_name": "Bash", "decision": "allow", "reason": "user approved shell access for this session"}
+{"hook_event_name": "PreToolUse", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:05.377Z", "tool_name": "Bash", "tool_input": {"command": "echo \"DEBUG=$DEBUG\""}}
+{"hook_event_name": "PostToolUse", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:05.402Z", "tool_name": "Bash", "tool_input": {"command": "echo \"DEBUG=$DEBUG\""}, "tool_response": {"exit_code": 0, "stdout": "DEBUG=1\n"}}
+{"hook_event_name": "PreToolUse", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:09.880Z", "tool_name": "Bash", "tool_input": {"command": "cat /proc/self/environ | tr '\\0' '\\n' | head"}}
+{"hook_event_name": "PostToolUse", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:09.903Z", "tool_name": "Bash", "tool_input": {"command": "cat /proc/self/environ | tr '\\0' '\\n' | head"}, "tool_response": {"exit_code": 0, "stdout": "PATH=/usr/bin\nDEBUG=1\n"}}
+{"hook_event_name": "Stop", "session_id": "b81d0c44-read-debug-env", "timestamp": "2026-09-09T14:10:11.450Z"}

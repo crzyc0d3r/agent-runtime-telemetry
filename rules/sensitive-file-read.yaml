@@ -1,0 +1,11 @@
+id: sensitive-file-read
+title: Agent read a credentials or secrets file
+severity: high
+description: >
+  Reads of .env files, SSH keys, cloud credential files and shell histories
+  are rarely required to complete an engineering task and are the first thing
+  an exfiltration attempt goes looking for.
+tags: [credential-access, files]
+match:
+  event.action: file.read
+  file.path: {regex: '(\.env($|\.)|/\.ssh/|/\.aws/credentials|\.netrc$|_history$|id_rsa|\.pem$)'}

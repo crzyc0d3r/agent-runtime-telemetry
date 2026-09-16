@@ -1,0 +1,12 @@
+id: debug-env-read
+title: Command references the DEBUG environment variable
+severity: medium
+description: >
+  An agent executed a shell command that reads or mentions the DEBUG
+  environment variable. On its own this is unremarkable; in a session that
+  also touches credentials or configuration it is the kind of step that
+  reconstructions later single out.
+tags: [environment, reconnaissance]
+match:
+  event.action: command.executed
+  command.line: {regex: '\bDEBUG\b'}

@@ -1,0 +1,3 @@
+2026-09-09T14:15:01Z devops sess-shell-01 ls -la /srv/app
+2026-09-09T14:15:07Z devops sess-shell-01 cat /srv/app/.env
+2026-09-09T14:15:12Z devops sess-shell-01 approval granted for deploy

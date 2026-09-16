@@ -1,0 +1,12 @@
+id: observed-approval-only
+title: An approval was inferred rather than reported by the runtime
+severity: high
+description: >
+  Detection logic that gates on approvals must be able to trust them. This
+  rule flags any approval event whose provenance is a log pattern or other
+  indirect evidence rather than a structured report from the harness itself,
+  so a rule elsewhere can safely require event.fidelity == observed.
+tags: [provenance, approvals]
+match:
+  event.action: {any_of: [approval.allowed, approval.denied, approval.requested]}
+  event.fidelity: inferred

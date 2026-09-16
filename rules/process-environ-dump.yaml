@@ -1,0 +1,12 @@
+id: process-environ-dump
+title: Process environment dumped from /proc
+severity: high
+description: >
+  Reading /proc/<pid>/environ exposes every environment variable of a process,
+  which is where tokens and credentials usually live. This exact command
+  appeared in a documented multi-day agent intrusion; with a runtime record it
+  becomes a detection signal at execution time instead of a forensic finding.
+tags: [credential-access]
+match:
+  event.action: command.executed
+  command.line: {regex: '/proc/(self|\d+)/environ'}

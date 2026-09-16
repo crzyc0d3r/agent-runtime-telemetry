@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# The runtime record and scan output are local data, never committed.
+runtime.jsonl
+findings.json
+*.log.jsonl
+
+# Never commit credentials: forwarder tokens come from environment variables.
+.env
+
+.DS_Store

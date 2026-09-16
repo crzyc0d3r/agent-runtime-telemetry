@@ -1,0 +1,5 @@
+# Rules are YAML. PyYAML is pure Python; without it, rules must be written as JSON.
+PyYAML>=6.0
+
+# Tests
+pytest>=7.0
