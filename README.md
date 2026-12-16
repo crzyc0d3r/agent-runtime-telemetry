@@ -1,9 +1,8 @@
-# agent-runtime-telemetry
+# Agent runtime telemetry
 
-A runtime system of record for AI agents: normalize what every agent harness
-does into one event schema, record it as it happens, inspect it live, write
-detection rules against it, and forward it to the security stack you already run.
-Standard library only; rules are YAML.
+Capture agent activity as it happens, normalize events from different harnesses, and inspect them in a live dashboard. Run detection rules against recorded sessions or forward the events to a monitoring system. The Python standard library supports JSON rules. Install PyYAML to use the bundled YAML rules.
+
+[Run the project](#running-it) · [Code map](#code-map)
 
 ## What this is and why
 
@@ -50,46 +49,23 @@ run, and tested on a laptop.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph harnesses["Agent harnesses"]
-        CC["Claude Code<br/>lifecycle hooks"]
-        OT["OpenTelemetry<br/>spans"]
-        SH["Shell audit log<br/>(text)"]
-    end
-
-    CC --> A1["ClaudeCodeHookAdapter<br/>fidelity: observed"]
-    OT --> A2["OpenTelemetrySpanAdapter<br/>fidelity: observed"]
-    SH --> A3["ShellLogAdapter<br/>fidelity: inferred"]
-
-    A1 --> S["normalized Event<br/>action + fidelity + session + detail"]
-    A2 --> S
-    A3 --> S
-
-    S --> R[("runtime.jsonl<br/>append-only record")]
-
-    R --> D["dashboard<br/>live SSE stream"]
-    R --> SC["scan<br/>YAML rules -> findings<br/>with session context"]
-    R --> F["forward<br/>Splunk HEC / file / console"]
-
-    SC --> OUT["detections at execution time,<br/>not forensic reconstruction"]
-```
+![Agent runtime telemetry · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
 | File | Responsibility |
 | --- | --- |
-| `cli.py` | Entry point: `demo`, `ingest`, `status`, `show`, `scan`, `rules`, `dashboard`, `forward`. |
-| `telemetry/schema.py` | The normalized `Event`: the closed `action` vocabulary, the `fidelity` provenance flag, validation, JSON round-tripping, and `flat()` (the dotted-key view rules match against). |
-| `telemetry/adapters.py` | One adapter per harness. Claude Code hook payloads, OpenTelemetry spans (GenAI semantic conventions), and plain shell audit lines, each mapped into the schema with an honest fidelity. |
-| `telemetry/collector.py` | The system of record: append-only JSONL, session queries, tailing for the dashboard, and `context_window` ("what happened immediately before and after"). |
-| `telemetry/rules.py` | YAML/JSON rule loading and validation, the matching operators (`regex`, `contains`, `prefix`, `any_of`, `exists`, equality), `scan`, and finding formatting. |
-| `telemetry/forward.py` | Forwarders: Splunk HTTP Event Collector (credentials from `SPLUNK_HEC_URL` / `SPLUNK_HEC_TOKEN`), a second file, or stdout. All support `dry_run`. |
-| `telemetry/dashboard.py` | Local dashboard: a standard-library HTTP server that serves one page and streams new events over Server-Sent Events. No backend, no account. |
+| [`cli.py`](cli.py) | Entry point: `demo`, `ingest`, `status`, `show`, `scan`, `rules`, `dashboard`, `forward`. |
+| [`telemetry/schema.py`](telemetry/schema.py) | The normalized `Event`: the closed `action` vocabulary, the `fidelity` provenance flag, validation, JSON round-tripping, and `flat()` (the dotted-key view rules match against). |
+| [`telemetry/adapters.py`](telemetry/adapters.py) | One adapter per harness. Claude Code hook payloads, OpenTelemetry spans (GenAI semantic conventions), and plain shell audit lines, each mapped into the schema with an honest fidelity. |
+| [`telemetry/collector.py`](telemetry/collector.py) | The system of record: append-only JSONL, session queries, tailing for the dashboard, and `context_window` ("what happened immediately before and after"). |
+| [`telemetry/rules.py`](telemetry/rules.py) | YAML/JSON rule loading and validation, the matching operators (`regex`, `contains`, `prefix`, `any_of`, `exists`, equality), `scan`, and finding formatting. |
+| [`telemetry/forward.py`](telemetry/forward.py) | Forwarders: Splunk HTTP Event Collector (credentials from `SPLUNK_HEC_URL` / `SPLUNK_HEC_TOKEN`), a second file, or stdout. All support `dry_run`. |
+| [`telemetry/dashboard.py`](telemetry/dashboard.py) | Local dashboard: a standard-library HTTP server that serves one page and streams new events over Server-Sent Events. No backend, no account. |
 | `rules/*.yaml` | Four shipped detections: DEBUG environment reads, `/proc/*/environ` dumps, approvals that were only inferred, and reads of credential files. |
 | `demo/` | Two recorded Claude Code sessions (a benign bug fix; a DEBUG read followed by an environ dump) and a shell audit log, used by `demo` and the tests. |
-| `tests/test_schema_and_adapters.py` | Schema validation and every adapter against the recorded sessions. |
-| `tests/test_rules_and_record.py` | Rule operators and validation, the scan results on the demo record, the collector, forwarders, and the CLI end to end. |
+| [`tests/test_schema_and_adapters.py`](tests/test_schema_and_adapters.py) | Schema validation and every adapter against the recorded sessions. |
+| [`tests/test_rules_and_record.py`](tests/test_rules_and_record.py) | Rule operators and validation, the scan results on the demo record, the collector, forwarders, and the CLI end to end. |
 
 How it fits together: adapters are the only harness-specific code and produce
 `Event`s; the collector writes them; everything else (`scan`, `dashboard`,
